@@ -1,7 +1,7 @@
 
 import os
-
 from datetime import timedelta
+
 from flask import Flask
 from dotenv import load_dotenv
 from flask_wtf.csrf import CSRFProtect
@@ -17,13 +17,29 @@ def create_app():
         os.path.join(os.path.dirname(__file__), "..")
     )
 
+    # Carrega as variáveis do .env local.
+    # No Render, as variáveis serão configuradas no painel.
     load_dotenv(os.path.join(raiz, ".env"))
 
     pasta_instance = os.path.join(raiz, "instance")
-    pasta_uploads = os.path.join(raiz, "static", "uploads")
+    pasta_uploads = os.path.join(
+        raiz, "static", "uploads"
+    )
 
-    os.makedirs(pasta_instance, exist_ok=True)
-    os.makedirs(pasta_uploads, exist_ok=True)
+    # Permite alterar os caminhos na hospedagem
+    # sem modificar novamente o código.
+    database_path = os.getenv(
+        "DATABASE_PATH",
+        os.path.join(pasta_instance, "guardiao.db")
+    )
+
+    upload_folder = os.getenv(
+        "UPLOAD_FOLDER",
+        pasta_uploads
+    )
+
+    os.makedirs(os.path.dirname(database_path), exist_ok=True)
+    os.makedirs(upload_folder, exist_ok=True)
 
     app = Flask(
         __name__,
@@ -35,17 +51,23 @@ def create_app():
 
     if not app.config["SECRET_KEY"]:
         raise RuntimeError(
-            "Configure SECRET_KEY no arquivo .env"
+            "Configure SECRET_KEY nas variáveis de ambiente."
         )
 
-    app.config["DATABASE"] = os.path.join(
-        pasta_instance,
-        "guardiao.db"
+    app.config["DATABASE"] = database_path
+    app.config["UPLOAD_FOLDER"] = upload_folder
+
+    app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
+
+    app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(
+        hours=8
     )
 
-    app.config["UPLOAD_FOLDER"] = pasta_uploads
-    app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
-    app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(hours=8)
+    app.config["SESSION_COOKIE_HTTPONLY"] = True
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
+    if os.getenv("RENDER"):
+        app.config["SESSION_COOKIE_SECURE"] = True
 
     csrf.init_app(app)
 

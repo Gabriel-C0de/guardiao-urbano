@@ -5,3 +5,4 @@ google-genai
 Pillow
 Flask-WTF
 groq
+gunicorn
