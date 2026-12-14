@@ -1,0 +1,200 @@
+
+{% extends "base.html" %}
+
+{% block title %}Guardião Urbano | COP31{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <div class="hero-content">
+        <span class="eyebrow">PARTICIPAÇÃO CIDADÃ · COP31</span>
+
+        <h1>
+            {{ conteudo.titulo }}
+        </h1>
+
+        <p>{{ conteudo.subtitulo }}</p>
+
+        <div class="hero-actions">
+            <a href="{{ url_for('main.denunciar') }}" class="btn-primary">
+                Registrar ocorrência
+            </a>
+
+            <a href="{{ url_for('main.mapa') }}" class="btn-secondary">
+                Explorar mapa
+            </a>
+        </div>
+    </div>
+
+    <div class="hero-visual">
+        {% if banners %}
+            {% set banner = banners[0] %}
+
+            {% if banner.imagem %}
+                <img
+                    src="{{ url_for('static', filename='uploads/' ~ banner.imagem) }}"
+                    alt="{{ banner.titulo }}"
+                >
+            {% else %}
+                <div class="hero-placeholder">
+                    <span>GU</span>
+                    <small>{{ banner.titulo }}</small>
+                </div>
+            {% endif %}
+        {% else %}
+            <div class="hero-placeholder">
+                <span>GU</span>
+                <small>CIDADE · MEIO AMBIENTE · PARTICIPAÇÃO</small>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+{% if banners|length > 1 %}
+<section class="banner-strip">
+    <div class="container">
+        {% for banner in banners[1:] %}
+            <article class="banner-card">
+                {% if banner.imagem %}
+                    <img
+                        src="{{ url_for('static', filename='uploads/' ~ banner.imagem) }}"
+                        alt="{{ banner.titulo }}"
+                    >
+                {% endif %}
+
+                <div>
+                    <h3>{{ banner.titulo }}</h3>
+                    <p>{{ banner.subtitulo }}</p>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section class="section">
+    <div class="container">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">ACOMPANHAMENTO</span>
+                <h2>Panorama das ocorrências</h2>
+            </div>
+
+            <a href="{{ url_for('main.mapa') }}">Consultar mapa →</a>
+        </div>
+
+        <div class="stats-grid">
+            <article class="stat-card">
+                <span>Ocorrências registradas</span>
+                <strong>{{ stats.total }}</strong>
+                <small>Registros na plataforma</small>
+            </article>
+
+            <article class="stat-card">
+                <span>Ocorrências pendentes</span>
+                <strong>{{ stats.pendentes }}</strong>
+                <small>Aguardando encaminhamento</small>
+            </article>
+
+            <article class="stat-card">
+                <span>Alta gravidade</span>
+                <strong>{{ stats.alta }}</strong>
+                <small>Entre as ocorrências ativas</small>
+            </article>
+
+            <article class="stat-card">
+                <span>Ocorrências resolvidas</span>
+                <strong>{{ stats.resolvidas }}</strong>
+                <small>Preservadas no histórico</small>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section section-soft">
+    <div class="container dashboard-layout">
+        <div>
+            <span class="eyebrow">DADOS DA PLATAFORMA</span>
+            <h2>Tipos de problemas registrados</h2>
+            <p class="section-description">
+                Distribuição das categorias identificadas nas ocorrências.
+            </p>
+        </div>
+
+        <div class="chart-panel">
+            <canvas id="categoryChart"></canvas>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">REGISTROS RECENTES</span>
+                <h2>Ocorrências da comunidade</h2>
+            </div>
+
+            <a href="{{ url_for('main.mapa') }}">Ver todas →</a>
+        </div>
+
+        {% if recentes %}
+            <div class="reports-list">
+                {% for ocorrencia in recentes %}
+                    <a
+                        href="{{ url_for('main.detalhe', ocorrencia_id=ocorrencia.id) }}"
+                        class="report-card"
+                    >
+                        {% if ocorrencia.imagem %}
+                            <img
+                                src="{{ url_for('static', filename='uploads/' ~ ocorrencia.imagem) }}"
+                                alt="Imagem da ocorrência"
+                            >
+                        {% else %}
+                            <div class="report-placeholder">GU</div>
+                        {% endif %}
+
+                        <div>
+                            <strong>
+                                {{ ocorrencia.problema or ocorrencia.descricao }}
+                            </strong>
+
+                            <p>{{ ocorrencia.endereco }}</p>
+
+                            <small>
+                                {{ ocorrencia.categoria or "Não classificada" }}
+                            </small>
+                        </div>
+
+                        <span class="severity {{ (ocorrencia.gravidade or 'indeterminada')|lower }}">
+                            {{ ocorrencia.gravidade }}
+                        </span>
+                    </a>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                Ainda não existem ocorrências registradas.
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<section class="cta">
+    <div>
+        <span class="eyebrow">FAÇA PARTE DA MUDANÇA</span>
+        <h2>Percebeu um problema na sua cidade?</h2>
+        <p>Registre a situação e ajude a dar visibilidade ao problema.</p>
+    </div>
+
+    <a href="{{ url_for('main.denunciar') }}" class="btn-primary">
+        Fazer uma denúncia
+    </a>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

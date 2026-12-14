@@ -1,0 +1,276 @@
+
+{% extends "base.html" %}
+
+{% block title %}Painel administrativo | Guardião Urbano{% endblock %}
+
+{% block content %}
+
+<section class="page-hero admin-hero">
+    <div class="container">
+        <span class="eyebrow">ÁREA RESTRITA</span>
+        <h1>Painel administrativo</h1>
+        <p>Gerencie o conteúdo e acompanhe os registros da plataforma.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+
+        <div class="admin-top">
+            <div>
+                <h2>Resumo</h2>
+                <p>Dados atualizados do banco de ocorrências.</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('main.admin_logout') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="btn-outline" type="submit">Sair do painel</button>
+            </form>
+        </div>
+
+        <div class="stats-grid admin-stats">
+            <article class="stat-card">
+                <span>Total de registros</span>
+                <strong>{{ stats.total }}</strong>
+            </article>
+
+            <article class="stat-card">
+                <span>Ocorrências ativas</span>
+                <strong>{{ stats.ativas }}</strong>
+            </article>
+
+            <article class="stat-card">
+                <span>Pendentes</span>
+                <strong>{{ stats.pendentes }}</strong>
+            </article>
+
+            <article class="stat-card">
+                <span>Resolvidas</span>
+                <strong>{{ stats.resolvidas }}</strong>
+            </article>
+        </div>
+
+        <div class="admin-section panel">
+            <span class="eyebrow">PÁGINA INICIAL</span>
+            <h2>Editar textos da página inicial</h2>
+
+            <form method="POST" class="admin-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="acao" value="salvar_conteudo">
+
+                <label for="titulo">Título principal</label>
+                <input
+                    type="text"
+                    id="titulo"
+                    name="titulo"
+                    value="{{ conteudo.titulo }}"
+                    required
+                >
+
+                <label for="subtitulo">Texto de apresentação</label>
+                <textarea
+                    id="subtitulo"
+                    name="subtitulo"
+                    rows="4"
+                    required
+                >{{ conteudo.subtitulo }}</textarea>
+
+                <button type="submit" class="btn-primary">
+                    Salvar conteúdo
+                </button>
+            </form>
+        </div>
+
+        <div class="admin-section panel">
+            <span class="eyebrow">IMAGENS DA HOME</span>
+            <h2>Adicionar banner</h2>
+
+            <form method="POST" enctype="multipart/form-data" class="admin-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="acao" value="adicionar_banner">
+
+                <label for="banner_titulo">Título do banner</label>
+                <input
+                    type="text"
+                    id="banner_titulo"
+                    name="banner_titulo"
+                    required
+                >
+
+                <label for="banner_subtitulo">Descrição</label>
+                <textarea
+                    id="banner_subtitulo"
+                    name="banner_subtitulo"
+                    rows="3"
+                ></textarea>
+
+                <label for="banner_imagem">Imagem (opcional)</label>
+                <input
+                    type="file"
+                    id="banner_imagem"
+                    name="banner_imagem"
+                    accept=".jpg,.jpeg,.png,.webp"
+                >
+
+                <small>Formatos aceitos: JPG, JPEG, PNG e WEBP. Limite de 5 MB.</small>
+
+                <button type="submit" class="btn-primary">
+                    Cadastrar banner
+                </button>
+            </form>
+
+            <div class="admin-banner-list">
+                {% for banner in banners %}
+                    <article class="admin-banner-item">
+                        {% if banner.imagem %}
+                            <img
+                                src="{{ url_for('static', filename='uploads/' ~ banner.imagem) }}"
+                                alt="{{ banner.titulo }}"
+                            >
+                        {% endif %}
+
+                        <div class="admin-banner-info">
+                            <strong>{{ banner.titulo }}</strong>
+                            <p>{{ banner.subtitulo }}</p>
+                            <small>
+                                {{ "Publicado" if banner.ativo else "Desativado" }}
+                            </small>
+                        </div>
+
+                        <div class="admin-actions">
+                            <form method="POST">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="acao" value="alternar_banner">
+                                <input type="hidden" name="banner_id" value="{{ banner.id }}">
+
+                                <button class="btn-outline" type="submit">
+                                    {{ "Desativar" if banner.ativo else "Publicar" }}
+                                </button>
+                            </form>
+
+                            <form method="POST" onsubmit="return confirm('Deseja remover este banner?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="acao" value="excluir_banner">
+                                <input type="hidden" name="banner_id" value="{{ banner.id }}">
+
+                                <button class="btn-danger" type="submit">Excluir</button>
+                            </form>
+                        </div>
+                    </article>
+                {% else %}
+                    <p>Nenhum banner cadastrado.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="admin-section panel">
+            <span class="eyebrow">GESTÃO DE REGISTROS</span>
+            <h2>Ocorrências cadastradas</h2>
+
+            {% for ocorrencia in ocorrencias %}
+                <article class="admin-occurrence">
+                    <div class="admin-occurrence-heading">
+                        <div>
+                            <strong>
+                                #{{ ocorrencia.id }} —
+                                {{ ocorrencia.problema or ocorrencia.descricao }}
+                            </strong>
+                            <p>{{ ocorrencia.endereco }}</p>
+                            <small>
+                                {{ ocorrencia.categoria }} ·
+                                {{ ocorrencia.gravidade }} ·
+                                {{ ocorrencia.status }}
+                            </small>
+                        </div>
+
+                        <a
+                            class="text-link"
+                            href="{{ url_for('main.detalhe', ocorrencia_id=ocorrencia.id) }}"
+                            target="_blank"
+                        >
+                            Ver registro
+                        </a>
+                    </div>
+
+                    {% if ocorrencia.status|lower not in ['resolvida', 'resolvido', 'concluída', 'concluida', 'concluído', 'concluido'] %}
+                        <form method="POST" class="admin-inline-form">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="acao" value="resolver_ocorrencia">
+                            <input type="hidden" name="ocorrencia_id" value="{{ ocorrencia.id }}">
+
+                            <button type="submit" class="btn-primary">
+                                Marcar como resolvida
+                            </button>
+                        </form>
+                    {% else %}
+                        <form method="POST" class="admin-inline-form">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="acao" value="reativar_ocorrencia">
+                            <input type="hidden" name="ocorrencia_id" value="{{ ocorrencia.id }}">
+
+                            <button type="submit" class="btn-outline">
+                                Reabrir ocorrência
+                            </button>
+                        </form>
+                    {% endif %}
+
+                    <details class="location-editor">
+                        <summary>
+                            Corrigir localização
+                        </summary>
+
+                        <form method="POST" class="admin-form">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input type="hidden" name="acao" value="corrigir_localizacao">
+                            <input type="hidden" name="ocorrencia_id" value="{{ ocorrencia.id }}">
+
+                            <label>Endereço</label>
+                            <input
+                                type="text"
+                                name="endereco"
+                                value="{{ ocorrencia.endereco }}"
+                                required
+                            >
+
+                            <div class="coordinate-fields">
+                                <div>
+                                    <label>Latitude</label>
+                                    <input
+                                        type="number"
+                                        step="any"
+                                        name="latitude"
+                                        value="{{ ocorrencia.latitude if ocorrencia.latitude is not none else '' }}"
+                                        required
+                                    >
+                                </div>
+
+                                <div>
+                                    <label>Longitude</label>
+                                    <input
+                                        type="number"
+                                        step="any"
+                                        name="longitude"
+                                        value="{{ ocorrencia.longitude if ocorrencia.longitude is not none else '' }}"
+                                        required
+                                    >
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn-primary">
+                                Salvar localização
+                            </button>
+                        </form>
+                    </details>
+
+                </article>
+            {% else %}
+                <div class="empty-state">
+                    Nenhuma ocorrência cadastrada.
+                </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

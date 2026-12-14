@@ -1,0 +1,48 @@
+
+{% extends "base.html" %}
+
+{% block title %}Acesso administrativo | Guardião Urbano{% endblock %}
+
+{% block content %}
+
+<section class="admin-login-section">
+    <div class="admin-login-card">
+        <span class="eyebrow">GUARDIÃO URBANO · ÁREA RESTRITA</span>
+
+        <h1>Acesso administrativo</h1>
+
+        <p>Entre com suas credenciais para gerenciar a plataforma.</p>
+
+        <form method="POST" action="{{ url_for('main.admin_login') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label for="usuario">Usuário</label>
+            <input
+                type="text"
+                id="usuario"
+                name="usuario"
+                autocomplete="username"
+                required
+            >
+
+            <label for="senha">Senha</label>
+            <input
+                type="password"
+                id="senha"
+                name="senha"
+                autocomplete="current-password"
+                required
+            >
+
+            <button type="submit" class="btn-primary btn-full">
+                Entrar no painel
+            </button>
+        </form>
+
+        <a href="{{ url_for('main.index') }}" class="back-link">
+            Voltar para o site
+        </a>
+    </div>
+</section>
+
+{% endblock %}

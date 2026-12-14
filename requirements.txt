@@ -1,0 +1,7 @@
+
+Flask
+python-dotenv
+google-genai
+Pillow
+Flask-WTF
+groq

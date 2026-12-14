@@ -1,0 +1,73 @@
+
+{% extends "base.html" %}
+
+{% block title %}Mapa de ocorrências | Guardião Urbano{% endblock %}
+
+{% block styles %}
+<link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+>
+{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+    <div class="container">
+        <span class="eyebrow">ACOMPANHAMENTO CIDADÃO</span>
+        <h1>Mapa de ocorrências</h1>
+        <p>Consulte os problemas registrados e suas localizações.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+
+        <div class="map-stats">
+            <article class="stat-card">
+                <span>Ocorrências ativas</span>
+                <strong id="total-ativas">0</strong>
+            </article>
+
+            <article class="stat-card">
+                <span>Alta gravidade</span>
+                <strong id="total-alta">0</strong>
+            </article>
+
+            <article class="stat-card">
+                <span>Sem localização</span>
+                <strong id="total-sem-localizacao">0</strong>
+            </article>
+        </div>
+
+        <p id="mensagem-mapa" class="map-message">
+            Carregando ocorrências...
+        </p>
+
+        <div class="map-layout">
+            <div>
+                <div id="mapa"></div>
+
+                <div class="map-legend">
+                    <span><i class="legend-dot alta"></i> Alta</span>
+                    <span><i class="legend-dot media"></i> Média</span>
+                    <span><i class="legend-dot baixa"></i> Baixa</span>
+                    <span><i class="legend-dot desconhecida"></i> Indeterminada</span>
+                </div>
+            </div>
+
+            <aside class="map-sidebar">
+                <h2>Registros ativos</h2>
+                <div id="lista-ocorrencias"></div>
+            </aside>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ url_for('static', filename='js/mapa.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,111 @@
+
+{% extends "base.html" %}
+
+{% block title %}Detalhes da ocorrência | Guardião Urbano{% endblock %}
+
+{% block content %}
+
+<section class="page-hero">
+    <div class="container">
+        <span class="eyebrow">REGISTRO CIDADÃO</span>
+        <h1>Detalhes da ocorrência</h1>
+        <p>Informações sobre o problema identificado.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container detail-layout">
+
+        <div class="detail-main panel">
+            {% if ocorrencia.imagem %}
+                <img
+                    src="{{ url_for('static', filename='uploads/' ~ ocorrencia.imagem) }}"
+                    alt="Fotografia da ocorrência"
+                    class="detail-image"
+                >
+            {% else %}
+                <div class="occurrence-placeholder detail-placeholder">GU</div>
+            {% endif %}
+
+            <div class="detail-content">
+                <div class="occurrence-tags">
+                    <span class="tag">{{ ocorrencia.categoria }}</span>
+                    <span class="tag">{{ ocorrencia.gravidade }}</span>
+                </div>
+
+                <h2>{{ ocorrencia.problema or ocorrencia.descricao }}</h2>
+
+                <p class="detail-description">{{ ocorrencia.descricao }}</p>
+
+                <div class="detail-divider"></div>
+
+                <h3>Localização informada</h3>
+                <p>{{ ocorrencia.endereco or "Localização não informada." }}</p>
+
+                {% if ocorrencia.latitude is not none and ocorrencia.longitude is not none %}
+                    <p class="coordinates">
+                        Latitude: {{ ocorrencia.latitude }}
+                        | Longitude: {{ ocorrencia.longitude }}
+                    </p>
+                {% else %}
+                    <p class="coordinates">Esta ocorrência ainda não possui coordenadas.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <aside class="detail-sidebar">
+            <div class="panel">
+                <span class="eyebrow">SITUAÇÃO</span>
+                <h3>{{ ocorrencia.status }}</h3>
+                <p>Esta ocorrência permanece registrada na plataforma.</p>
+            </div>
+
+            <div class="panel">
+                <span class="eyebrow">ANÁLISE VISUAL</span>
+                <h3>Resultado da inteligência artificial</h3>
+
+                {% if ocorrencia.status == "Analisada" or ocorrencia.problema != "Aguardando análise" %}
+                    <h4>Problema identificado</h4>
+                    <p>{{ ocorrencia.problema }}</p>
+
+                    <div class="detail-divider"></div>
+
+                    <h4>Classificação</h4>
+                    <p>{{ ocorrencia.categoria }}</p>
+
+                    <div class="detail-divider"></div>
+
+                    <h4>Gravidade</h4>
+                    <p>{{ ocorrencia.gravidade }}</p>
+
+                    <div class="detail-divider"></div>
+
+                    <h4>Confiança da análise</h4>
+                    <p>{{ ocorrencia.confianca }}</p>
+
+                    <div class="detail-divider"></div>
+
+                    <h4>Risco identificado</h4>
+                    <p>{{ ocorrencia.risco }}</p>
+
+                    <div class="suggestion-box">
+                        <strong>Solução sugerida</strong>
+                        <p>{{ ocorrencia.solucao }}</p>
+                    </div>
+                {% else %}
+                    <p>
+                        A análise ainda não está disponível.
+                        A ocorrência foi registrada e aguarda processamento.
+                    </p>
+                {% endif %}
+            </div>
+
+            <a href="{{ url_for('main.mapa') }}" class="btn-outline btn-full">
+                ← Voltar ao mapa
+            </a>
+        </aside>
+
+    </div>
+</section>
+
+{% endblock %}

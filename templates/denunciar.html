@@ -1,0 +1,1298 @@
+
+{% extends "base.html" %}
+
+{% block title %}Registrar ocorrência | Guardião Urbano{% endblock %}
+
+{% block content %}
+
+<style>
+/* =========================================
+   PÁGINA DE REGISTRO
+========================================= */
+
+.report-page {
+    padding: 45px 0 80px;
+    background: #f5f8f5;
+    min-height: 80vh;
+}
+
+.report-page,
+.report-page * {
+    box-sizing: border-box;
+}
+
+.report-page .container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 22px;
+}
+
+.report-header {
+    max-width: 720px;
+    margin-bottom: 32px;
+}
+
+.report-header .eyebrow {
+    display: block;
+    color: #16836b;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.report-header h1 {
+    color: #172c29;
+    font-family: 'Manrope', sans-serif;
+    font-size: clamp(28px, 4vw, 40px);
+    line-height: 1.2;
+    margin: 0 0 14px;
+}
+
+.report-header p {
+    color: #66736f;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+/* =========================================
+   ORGANIZAÇÃO PRINCIPAL
+========================================= */
+
+.report-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 310px;
+    align-items: start;
+    gap: 25px;
+    width: 100%;
+}
+
+/*
+   IMPORTANTE:
+   Classe exclusiva para o formulário.
+   Não utiliza mais .report-card,
+   que já existe no CSS geral do projeto.
+*/
+
+.report-form-card {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 30px;
+    background: #fff;
+    border: 1px solid #e3ebe5;
+    border-radius: 16px;
+    box-shadow: 0 8px 28px rgba(25, 55, 45, .05);
+}
+
+.report-section-title {
+    color: #203a33;
+    font-size: 20px;
+    font-family: 'Manrope', sans-serif;
+    margin: 0 0 8px;
+}
+
+.report-section-description {
+    color: #78847f;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 27px;
+}
+
+/* =========================================
+   CAMPOS
+========================================= */
+
+.report-field {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    margin-bottom: 23px;
+}
+
+.report-field label {
+    display: block;
+    color: #30443e;
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 9px;
+}
+
+.report-field input:not([type="file"]),
+.report-field textarea {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 14px 15px;
+    border: 1px solid #dce5e1;
+    background: #fbfcfc;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 14px;
+    color: #263b34;
+    outline: none;
+    transition: .2s;
+}
+
+.report-field input:focus,
+.report-field textarea:focus {
+    border-color: #16836b;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(22, 131, 107, .10);
+}
+
+.report-field textarea {
+    min-height: 145px;
+    resize: vertical;
+    line-height: 1.7;
+}
+
+.location-hint {
+    color: #83908a;
+    font-size: 11px;
+    line-height: 1.6;
+    margin-top: 9px;
+}
+
+/* =========================================
+   LOCALIZAÇÃO
+========================================= */
+
+.location-card {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    border: 1px solid #dfe9e4;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #fff;
+}
+
+.location-heading {
+    padding: 20px;
+    background: #f5faf7;
+    border-bottom: 1px solid #e5eee9;
+}
+
+.location-heading h3 {
+    color: #203a33;
+    font-size: 17px;
+    margin: 0 0 7px;
+}
+
+.location-heading p {
+    font-size: 12px;
+    color: #75837d;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.location-search {
+    display: block;
+    padding: 18px;
+}
+
+.location-search label {
+    display: block;
+    font-weight: 700;
+    color: #30443e;
+    font-size: 13px;
+    margin-bottom: 9px;
+}
+
+.location-search-row {
+    display: flex;
+    align-items: stretch;
+    gap: 9px;
+    width: 100%;
+}
+
+.location-search-row input {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #dce5e1;
+    border-radius: 9px;
+    outline: none;
+    font-size: 13px;
+}
+
+.location-search-row input:focus {
+    border-color: #16836b;
+}
+
+.location-search-row button {
+    flex-shrink: 0;
+    border: none;
+    background: #176d59;
+    color: white;
+    padding: 0 17px;
+    border-radius: 9px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.location-search-row button:hover {
+    background: #105441;
+}
+
+.location-search-row button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.location-results {
+    display: none;
+    padding: 0 18px 15px;
+}
+
+.location-results.visible {
+    display: block;
+}
+
+.location-result {
+    display: block;
+    width: 100%;
+    text-align: left;
+    border: 1px solid #e5ebe8;
+    background: #fff;
+    padding: 13px;
+    border-radius: 9px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    color: #344740;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.location-result:hover {
+    border-color: #16836b;
+    background: #f4faf7;
+}
+
+.location-result strong {
+    display: block;
+    color: #176d59;
+    margin-bottom: 4px;
+}
+
+#mini-map {
+    display: block;
+    width: 100%;
+    height: 340px;
+    background: #e8eeeb;
+    z-index: 1;
+}
+
+.map-instructions {
+    padding: 14px 18px;
+    background: #f8faf9;
+    color: #697a72;
+    font-size: 12px;
+    line-height: 1.7;
+    border-top: 1px solid #e5ebe8;
+}
+
+.selected-location {
+    display: none;
+    margin: 16px 18px;
+    padding: 13px;
+    border-radius: 10px;
+    background: #f0f8f3;
+    border: 1px solid #d5eadc;
+}
+
+.selected-location.visible {
+    display: block;
+}
+
+.selected-location strong {
+    color: #176d59;
+    display: block;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.selected-location span {
+    color: #53665c;
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.location-feedback {
+    padding: 0 18px 16px;
+    color: #687a71;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.location-feedback.error {
+    color: #b54747;
+}
+
+.location-feedback.success {
+    color: #16836b;
+}
+
+/* =========================================
+   FOTOGRAFIA
+========================================= */
+
+.upload-area {
+    display: block;
+    width: 100%;
+    border: 2px dashed #d7e3dd;
+    border-radius: 13px;
+    padding: 23px;
+    text-align: center;
+    background: #fafcfb;
+}
+
+.upload-area input[type="file"] {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    font-size: 13px;
+}
+
+.upload-area p {
+    color: #7b8982;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 12px;
+}
+
+#image-preview {
+    display: none;
+    width: 100%;
+    max-height: 280px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-top: 15px;
+}
+
+/* =========================================
+   BOTÃO DE ENVIO
+========================================= */
+
+.report-submit {
+    display: block;
+    width: 100%;
+    border: none;
+    border-radius: 10px;
+    padding: 16px;
+    background: #176d59;
+    color: white;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s;
+    margin-top: 10px;
+}
+
+.report-submit:hover {
+    background: #105441;
+    transform: translateY(-1px);
+}
+
+.report-submit:disabled {
+    opacity: .7;
+    cursor: wait;
+}
+
+/* =========================================
+   COLUNA LATERAL
+========================================= */
+
+.report-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    min-width: 0;
+}
+
+.report-info {
+    display: block;
+    background: #eaf4ef;
+    border: 1px solid #d8e9df;
+    border-radius: 14px;
+    padding: 22px;
+}
+
+.report-info h3 {
+    color: #205b48;
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+.report-info p {
+    color: #61766b;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.report-step {
+    display: flex;
+    gap: 12px;
+    margin-top: 17px;
+    align-items: flex-start;
+}
+
+.report-step-number {
+    flex-shrink: 0;
+    width: 27px;
+    height: 27px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #176d59;
+    color: white;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.report-step span {
+    font-size: 12px;
+    color: #52665c;
+    line-height: 1.6;
+    padding-top: 4px;
+}
+
+.report-note {
+    display: block;
+    background: #fff;
+    border: 1px solid #e5ebe8;
+    border-radius: 14px;
+    padding: 20px;
+}
+
+.report-note strong {
+    color: #344740;
+    font-size: 13px;
+}
+
+.report-note p {
+    color: #7a8981;
+    font-size: 12px;
+    line-height: 1.7;
+    margin-top: 9px;
+}
+
+/* =========================================
+   RESPONSIVIDADE
+========================================= */
+
+@media (max-width: 900px) {
+    .report-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .report-aside {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .report-info {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 600px) {
+    .report-page {
+        padding: 30px 0 50px;
+    }
+
+    .report-page .container {
+        padding: 0 14px;
+    }
+
+    .report-form-card {
+        padding: 20px 16px;
+    }
+
+    .report-header h1 {
+        font-size: 29px;
+    }
+
+    .report-aside {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .location-search-row {
+        flex-direction: column;
+    }
+
+    .location-search-row button {
+        min-height: 44px;
+    }
+
+    #mini-map {
+        height: 290px;
+    }
+
+    .upload-area {
+        padding: 17px;
+    }
+}
+</style>
+
+<section class="report-page">
+
+    <div class="container">
+
+        <header class="report-header">
+            <span class="eyebrow">
+                GUARDIÃO URBANO • PARTICIPAÇÃO CIDADÃ
+            </span>
+
+            <h1>Registrar uma ocorrência</h1>
+
+            <p>
+                Ajude a identificar problemas urbanos e ambientais.
+                Informe o que aconteceu, envie uma fotografia e indique
+                o local exato no mapa.
+            </p>
+        </header>
+
+        <form
+            id="report-form"
+            method="POST"
+            action="{{ url_for('main.denunciar') }}"
+            enctype="multipart/form-data"
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <input type="hidden" name="latitude" id="latitude">
+            <input type="hidden" name="longitude" id="longitude">
+
+            <div class="report-layout">
+
+                <!-- FORMULÁRIO PRINCIPAL -->
+
+                <main class="report-form-card">
+
+                    <h2 class="report-section-title">
+                        Informações da ocorrência
+                    </h2>
+
+                    <p class="report-section-description">
+                        Preencha os dados abaixo para registrar o problema.
+                    </p>
+
+                    <div class="report-field">
+
+                        <label for="nome">Seu nome</label>
+
+                        <input
+                            type="text"
+                            id="nome"
+                            name="nome"
+                            placeholder="Digite seu nome"
+                            maxlength="120"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="report-field">
+
+                        <label for="descricao">
+                            O que está acontecendo?
+                        </label>
+
+                        <textarea
+                            id="descricao"
+                            name="descricao"
+                            placeholder="Descreva o problema. Exemplo: poste caído bloqueando a passagem de veículos..."
+                            maxlength="2000"
+                            required
+                        ></textarea>
+
+                    </div>
+
+                    <div class="report-field">
+
+                        <label for="endereco">
+                            Endereço da ocorrência
+                        </label>
+
+                        <input
+                            type="text"
+                            id="endereco"
+                            name="endereco"
+                            placeholder="Ex.: Avenida, número, bairro e cidade"
+                            maxlength="300"
+                            required
+                        >
+
+                        <p class="location-hint">
+                            Você pode escrever o endereço manualmente
+                            ou pesquisar e selecionar um local no mapa abaixo.
+                        </p>
+
+                    </div>
+
+                    <!-- MAPA DE LOCALIZAÇÃO -->
+
+                    <div class="report-field">
+
+                        <div class="location-card">
+
+                            <div class="location-heading">
+
+                                <h3>Localização no mapa</h3>
+
+                                <p>
+                                    Pesquise o endereço e escolha o resultado
+                                    correto. Depois, você poderá ajustar o
+                                    marcador diretamente no mapa.
+                                </p>
+
+                            </div>
+
+                            <div class="location-search">
+
+                                <label for="location-search-input">
+                                    Pesquisar endereço
+                                </label>
+
+                                <div class="location-search-row">
+
+                                    <input
+                                        type="search"
+                                        id="location-search-input"
+                                        placeholder="Rua, bairro, cidade ou CEP..."
+                                        autocomplete="off"
+                                    >
+
+                                    <button
+                                        type="button"
+                                        id="search-location-button"
+                                    >
+                                        Pesquisar
+                                    </button>
+
+                                </div>
+
+                                <p class="location-hint">
+                                    A busca é realizada quando você clicar
+                                    em Pesquisar.
+                                </p>
+
+                            </div>
+
+                            <div
+                                id="location-results"
+                                class="location-results"
+                            ></div>
+
+                            <div id="mini-map"></div>
+
+                            <div class="map-instructions">
+                                <strong>Como selecionar:</strong>
+                                pesquise um endereço, escolha um resultado
+                                ou clique diretamente no mapa. Você também
+                                pode arrastar o marcador para corrigir a posição.
+                            </div>
+
+                            <div
+                                id="selected-location"
+                                class="selected-location"
+                            >
+                                <strong>Local selecionado</strong>
+                                <span id="selected-location-text"></span>
+                            </div>
+
+                            <div
+                                id="location-feedback"
+                                class="location-feedback"
+                            >
+                                Nenhum ponto selecionado ainda.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- FOTOGRAFIA -->
+
+                    <div class="report-field">
+
+                        <label for="imagem">
+                            Fotografia do problema
+                        </label>
+
+                        <div class="upload-area">
+
+                            <input
+                                type="file"
+                                id="imagem"
+                                name="imagem"
+                                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                                required
+                            >
+
+                            <p>
+                                Formatos aceitos: JPG, JPEG, PNG e WEBP.
+                                Tamanho máximo: 5 MB.
+                            </p>
+
+                            <img
+                                id="image-preview"
+                                alt="Pré-visualização da fotografia"
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="report-submit"
+                        id="submit-report"
+                    >
+                        Registrar ocorrência
+                    </button>
+
+                </main>
+
+                <!-- INFORMAÇÕES LATERAIS -->
+
+                <aside class="report-aside">
+
+                    <div class="report-info">
+
+                        <h3>Como funciona o registro?</h3>
+
+                        <p>
+                            Sua participação ajuda a identificar problemas
+                            que precisam de atenção do poder público.
+                        </p>
+
+                        <div class="report-step">
+                            <div class="report-step-number">1</div>
+                            <span>
+                                Descreva o problema urbano ou ambiental.
+                            </span>
+                        </div>
+
+                        <div class="report-step">
+                            <div class="report-step-number">2</div>
+                            <span>
+                                Encontre o endereço e confirme o ponto no mapa.
+                            </span>
+                        </div>
+
+                        <div class="report-step">
+                            <div class="report-step-number">3</div>
+                            <span>
+                                Envie uma fotografia para análise visual.
+                            </span>
+                        </div>
+
+                        <div class="report-step">
+                            <div class="report-step-number">4</div>
+                            <span>
+                                Consulte a ocorrência depois do registro.
+                            </span>
+                        </div>
+
+                    </div>
+
+                    <div class="report-note">
+
+                        <strong>Por que a localização é importante?</strong>
+
+                        <p>
+                            A localização permite visualizar a ocorrência
+                            no mapa e compreender quais regiões precisam
+                            de mais atenção.
+                        </p>
+
+                    </div>
+
+                    <div class="report-note">
+
+                        <strong>Privacidade e precisão</strong>
+
+                        <p>
+                            Confira o endereço antes de enviar. A posição
+                            selecionada será registrada junto com a denúncia.
+                        </p>
+
+                    </div>
+
+                </aside>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+<link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const latitudeInput = document.getElementById("latitude");
+    const longitudeInput = document.getElementById("longitude");
+    const enderecoInput = document.getElementById("endereco");
+
+    const searchInput = document.getElementById("location-search-input");
+    const searchButton = document.getElementById("search-location-button");
+
+    const resultsContainer = document.getElementById("location-results");
+    const feedback = document.getElementById("location-feedback");
+
+    const selectedBox = document.getElementById("selected-location");
+    const selectedText = document.getElementById("selected-location-text");
+
+    const imagemInput = document.getElementById("imagem");
+    const preview = document.getElementById("image-preview");
+
+    const form = document.getElementById("report-form");
+    const submitButton = document.getElementById("submit-report");
+
+    const defaultPosition = [-23.4543, -46.5337];
+
+    let marker = null;
+    let lastRequestTime = 0;
+    let requestInProgress = false;
+    let previewUrl = null;
+
+    if (typeof L === "undefined") {
+        mostrarFeedback(
+            "O mapa não conseguiu carregar. Verifique sua conexão.",
+            "error"
+        );
+        return;
+    }
+
+    const map = L.map("mini-map").setView(defaultPosition, 13);
+
+    L.tileLayer(
+        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+        }
+    ).addTo(map);
+
+    function mostrarFeedback(mensagem, tipo = "") {
+
+        feedback.textContent = mensagem;
+        feedback.className = "location-feedback";
+
+        if (tipo) {
+            feedback.classList.add(tipo);
+        }
+    }
+
+    function atualizarSelecao(lat, lon, endereco = "") {
+
+        latitudeInput.value = Number(lat).toFixed(7);
+        longitudeInput.value = Number(lon).toFixed(7);
+
+        if (endereco) {
+            enderecoInput.value = endereco;
+        }
+
+        if (!marker) {
+
+            marker = L.marker([lat, lon], {
+                draggable: true
+            }).addTo(map);
+
+            marker.on("dragend", function () {
+
+                const posicao = marker.getLatLng();
+
+                latitudeInput.value = posicao.lat.toFixed(7);
+                longitudeInput.value = posicao.lng.toFixed(7);
+
+                buscarEnderecoPorCoordenadas(
+                    posicao.lat,
+                    posicao.lng
+                );
+
+            });
+
+        } else {
+
+            marker.setLatLng([lat, lon]);
+
+        }
+
+        map.setView([lat, lon], 17);
+
+        selectedBox.classList.add("visible");
+
+        selectedText.textContent =
+            endereco || "Posição selecionada no mapa.";
+
+        mostrarFeedback(
+            "Localização selecionada com sucesso.",
+            "success"
+        );
+    }
+
+    async function respeitarIntervalo() {
+
+        const agora = Date.now();
+
+        const espera = Math.max(
+            0,
+            1100 - (agora - lastRequestTime)
+        );
+
+        if (espera > 0) {
+            await new Promise(resolve => setTimeout(resolve, espera));
+        }
+
+        lastRequestTime = Date.now();
+    }
+
+    async function buscarEnderecoPorCoordenadas(lat, lon) {
+
+        if (requestInProgress) {
+            return;
+        }
+
+        requestInProgress = true;
+
+        try {
+
+            mostrarFeedback("Identificando o endereço selecionado...");
+
+            await respeitarIntervalo();
+
+            const parametros = new URLSearchParams({
+                format: "jsonv2",
+                lat: lat,
+                lon: lon,
+                zoom: 18,
+                addressdetails: 1
+            });
+
+            const resposta = await fetch(
+                "https://nominatim.openstreetmap.org/reverse?" +
+                parametros.toString()
+            );
+
+            if (!resposta.ok) {
+                throw new Error("Não foi possível consultar o endereço.");
+            }
+
+            const dados = await resposta.json();
+
+            if (dados.display_name) {
+
+                enderecoInput.value = dados.display_name;
+                selectedText.textContent = dados.display_name;
+
+                mostrarFeedback(
+                    "Endereço atualizado conforme a posição do marcador.",
+                    "success"
+                );
+
+            } else {
+
+                mostrarFeedback(
+                    "Não encontramos o endereço automaticamente. Você pode escrevê-lo manualmente."
+                );
+
+            }
+
+        } catch (erro) {
+
+            console.error("Erro na busca reversa:", erro);
+
+            mostrarFeedback(
+                "Não foi possível identificar o endereço. Você pode preenchê-lo manualmente.",
+                "error"
+            );
+
+        } finally {
+
+            requestInProgress = false;
+
+        }
+    }
+
+    async function pesquisarEndereco() {
+
+        const consulta = searchInput.value.trim();
+
+        if (consulta.length < 3) {
+
+            mostrarFeedback(
+                "Digite pelo menos três caracteres para pesquisar.",
+                "error"
+            );
+
+            return;
+        }
+
+        if (requestInProgress) {
+            return;
+        }
+
+        requestInProgress = true;
+
+        searchButton.disabled = true;
+        searchButton.textContent = "Buscando...";
+
+        resultsContainer.innerHTML = "";
+        resultsContainer.classList.remove("visible");
+
+        try {
+
+            mostrarFeedback("Pesquisando endereços...");
+
+            await respeitarIntervalo();
+
+            const parametros = new URLSearchParams({
+                format: "jsonv2",
+                q: consulta,
+                countrycodes: "br",
+                limit: 5,
+                addressdetails: 1
+            });
+
+            const resposta = await fetch(
+                "https://nominatim.openstreetmap.org/search?" +
+                parametros.toString()
+            );
+
+            if (!resposta.ok) {
+                throw new Error("Serviço de pesquisa indisponível.");
+            }
+
+            const resultados = await resposta.json();
+
+            if (!resultados.length) {
+
+                mostrarFeedback(
+                    "Nenhum endereço encontrado. Tente informar rua, bairro e cidade.",
+                    "error"
+                );
+
+                return;
+            }
+
+            resultsContainer.classList.add("visible");
+
+            mostrarFeedback(
+                resultados.length +
+                " resultado(s) encontrado(s). Selecione o correto."
+            );
+
+            resultados.forEach(function (resultado) {
+
+                const botao = document.createElement("button");
+
+                botao.type = "button";
+                botao.className = "location-result";
+
+                const titulo = document.createElement("strong");
+
+                titulo.textContent =
+                    resultado.name || "Local encontrado";
+
+                const descricao = document.createElement("span");
+
+                descricao.textContent = resultado.display_name;
+
+                botao.appendChild(titulo);
+                botao.appendChild(descricao);
+
+                botao.addEventListener("click", function () {
+
+                    const lat = Number(resultado.lat);
+                    const lon = Number(resultado.lon);
+
+                    if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+
+                        mostrarFeedback(
+                            "A localização retornada é inválida.",
+                            "error"
+                        );
+
+                        return;
+                    }
+
+                    atualizarSelecao(
+                        lat,
+                        lon,
+                        resultado.display_name
+                    );
+
+                    resultsContainer.innerHTML = "";
+                    resultsContainer.classList.remove("visible");
+
+                });
+
+                resultsContainer.appendChild(botao);
+
+            });
+
+        } catch (erro) {
+
+            console.error("Erro ao pesquisar endereço:", erro);
+
+            mostrarFeedback(
+                "Não foi possível pesquisar agora. Tente novamente em alguns instantes.",
+                "error"
+            );
+
+        } finally {
+
+            requestInProgress = false;
+
+            searchButton.disabled = false;
+            searchButton.textContent = "Pesquisar";
+
+        }
+    }
+
+    searchButton.addEventListener(
+        "click",
+        pesquisarEndereco
+    );
+
+    searchInput.addEventListener("keydown", function (evento) {
+
+        if (evento.key === "Enter") {
+            evento.preventDefault();
+            pesquisarEndereco();
+        }
+
+    });
+
+    map.on("click", function (evento) {
+
+        atualizarSelecao(
+            evento.latlng.lat,
+            evento.latlng.lng
+        );
+
+        buscarEnderecoPorCoordenadas(
+            evento.latlng.lat,
+            evento.latlng.lng
+        );
+
+    });
+
+    /* Pré-visualização da fotografia */
+
+    imagemInput.addEventListener("change", function () {
+
+        const arquivo = this.files[0];
+
+        if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+            previewUrl = null;
+        }
+
+        if (!arquivo) {
+
+            preview.style.display = "none";
+            preview.removeAttribute("src");
+
+            return;
+        }
+
+        const tiposPermitidos = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!tiposPermitidos.includes(arquivo.type)) {
+
+            alert("Selecione uma imagem JPG, PNG ou WEBP.");
+
+            this.value = "";
+            preview.style.display = "none";
+
+            return;
+        }
+
+        if (arquivo.size > 5 * 1024 * 1024) {
+
+            alert("A imagem ultrapassa o limite de 5 MB.");
+
+            this.value = "";
+            preview.style.display = "none";
+
+            return;
+        }
+
+        previewUrl = URL.createObjectURL(arquivo);
+
+        preview.src = previewUrl;
+        preview.style.display = "block";
+
+    });
+
+    /* Evita envio duplo do formulário */
+
+    form.addEventListener("submit", function (evento) {
+
+        if (!form.checkValidity()) {
+            return;
+        }
+
+        if (!imagemInput.files.length) {
+            evento.preventDefault();
+            alert("Selecione uma fotografia para registrar a ocorrência.");
+            return;
+        }
+
+        if (!latitudeInput.value || !longitudeInput.value) {
+
+            const continuar = confirm(
+                "Você ainda não selecionou um ponto no mapa. Deseja continuar usando apenas o endereço escrito?"
+            );
+
+            if (!continuar) {
+                evento.preventDefault();
+                return;
+            }
+        }
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Enviando ocorrência...";
+
+    });
+
+    /* Ajusta o tamanho do mapa depois da renderização */
+
+    setTimeout(function () {
+        map.invalidateSize();
+    }, 400);
+
+});
+</script>
+
+{% endblock %}

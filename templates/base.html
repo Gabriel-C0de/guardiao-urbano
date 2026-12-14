@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Guardião Urbano | COP31{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    {% block styles %}{% endblock %}
+</head>
+
+<body>
+
+<header class="navbar">
+    <a href="{{ url_for('main.index') }}" class="logo">
+        GUARDIÃO<span>.</span>
+        <small>URBANO · COP31</small>
+    </a>
+
+    <nav>
+        <a href="{{ url_for('main.index') }}">Início</a>
+        <a href="{{ url_for('main.mapa') }}">Mapa</a>
+        <a href="{{ url_for('main.denunciar') }}">Registrar ocorrência</a>
+
+        {% if session.get('administrador_logado') %}
+            <a href="{{ url_for('main.admin') }}">Painel</a>
+        {% endif %}
+    </nav>
+</header>
+
+{% with mensagens = get_flashed_messages(with_categories=true) %}
+    {% if mensagens %}
+        <div class="mensagens container">
+            {% for categoria, mensagem in mensagens %}
+                <div class="mensagem {{ categoria }}">
+                    {{ mensagem }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<footer>
+    <strong>GUARDIÃO URBANO</strong>
+    <p>Participação cidadã por cidades mais sustentáveis.</p>
+    <small>Projeto demonstrativo · COP31</small>
+</footer>
+
+{% block scripts %}{% endblock %}
+
+</body>
+</html>
